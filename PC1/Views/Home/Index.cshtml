@@ -1,0 +1,86 @@
+﻿@model IEnumerable<PC1.Models.Libro>
+
+@{
+    ViewData["Title"] = "Listado de Libros";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col">
+            <h2>Gestión de Libros</h2>
+        </div>
+        <div class="col text-end">
+            <a asp-action="Registrar" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Libro
+            </a>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Fecha de Publicación</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var libro in Model)
+                    {
+                        <tr>
+                            <td>@libro.CodigoLibro</td>
+                            <td>@libro.Titulo</td>
+                            <td>@libro.Autor?.Nombre</td>
+                            <td>@libro.FechaPublicacion.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (libro.Estado == "Disponible")
+                                {
+                                    <span class="badge bg-success">@libro.Estado</span>
+                                }
+                                else if (libro.Estado == "Prestado")
+                                {
+                                    <span class="badge bg-warning">@libro.Estado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@libro.Estado</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Editar" asp-route-id="@libro.CodigoLibro" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="confirmarEliminacion(@libro.CodigoLibro)">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No hay libros registrados.
+            <a asp-action="Registrar" class="alert-link">Registrar el primer libro</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function confirmarEliminacion(id) {
+            if (confirm('¿Está seguro que desea eliminar este libro?')) {
+                window.location.href = '/Home/Eliminar/' + id;
+            }
+        }
+    </script>
+}
